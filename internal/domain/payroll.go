@@ -15,20 +15,22 @@ const (
 type PayrollStatus string
 
 type Payroll struct {
-	id        uuid.UUID
-	sum       int
-	startDate time.Time
-	endDate   time.Time
-	status    PayrollStatus
+	id           uuid.UUID
+	sum          int
+	startDate    time.Time
+	endDate      time.Time
+	status       PayrollStatus
+	tripsTariffs map[*Trip]Tariff
 }
 
 func NewPayroll(sum int, startDate time.Time, endDate time.Time, status PayrollStatus) *Payroll {
 	return &Payroll{
-		id:        uuid.New(),
-		startDate: startDate,
-		endDate:   endDate,
-		status:    status,
-		sum:       sum,
+		id:           uuid.New(),
+		startDate:    startDate,
+		endDate:      endDate,
+		status:       status,
+		sum:          sum,
+		tripsTariffs: make(map[*Trip]Tariff),
 	}
 }
 
@@ -56,15 +58,10 @@ func (p *Payroll) SetEndDate(endDate time.Time) error {
 	return nil
 }
 
-func (p *Payroll) SetSum(rate int) {
-	p.sum = rate
-}
+func (p *Payroll) CalculateSum() error {
+	trips := make([]*Trip, 0) // select * from trips where условие_по_датам
 
-func (p *Payroll) SetStatus(status PayrollStatus) error {
-	if status == PayrollStatusCreated && p.status == PayrollStatusPayed {
-		return errors.New("Payroll is already payed")
+	for _, t := range trips {
+
 	}
-
-	p.status = status
-	return nil
 }
