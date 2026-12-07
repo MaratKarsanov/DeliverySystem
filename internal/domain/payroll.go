@@ -23,8 +23,12 @@ type Payroll struct {
 	tripsTariffs map[*Trip]Tariff
 }
 
-func NewPayroll(sum int, startDate time.Time, endDate time.Time, status PayrollStatus) *Payroll {
-	return &Payroll{
+func NewPayroll(sum int, startDate time.Time, endDate time.Time, status PayrollStatus) (*Payroll, error) {
+	if startDate.After(endDate) {
+		return nil, errors.New("start date is after end date")
+	}
+
+	payroll := &Payroll{
 		id:           uuid.New(),
 		startDate:    startDate,
 		endDate:      endDate,
@@ -32,6 +36,7 @@ func NewPayroll(sum int, startDate time.Time, endDate time.Time, status PayrollS
 		sum:          sum,
 		tripsTariffs: make(map[*Trip]Tariff),
 	}
+	return payroll, nil
 }
 
 func (p *Payroll) ID() uuid.UUID         { return p.id }

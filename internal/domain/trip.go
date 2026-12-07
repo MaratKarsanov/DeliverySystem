@@ -25,8 +25,16 @@ type Trip struct {
 	status    TripStatus
 }
 
-func NewTrip(driverId uuid.UUID, distance int, startDate time.Time, endDate time.Time) *Trip {
-	return &Trip{
+func NewTrip(driverId uuid.UUID, distance int, startDate time.Time, endDate time.Time) (*Trip, error) {
+	if distance < 0 {
+		return nil, errors.New("distance must be greater than or equal to 0")
+	}
+
+	if startDate.After(endDate) {
+		return nil, errors.New("start date is after end date")
+	}
+
+	trip := &Trip{
 		id:        uuid.New(),
 		driverId:  driverId,
 		distance:  distance,
@@ -34,6 +42,7 @@ func NewTrip(driverId uuid.UUID, distance int, startDate time.Time, endDate time
 		endDate:   endDate,
 		status:    TripStatusCreated,
 	}
+	return trip, nil
 }
 
 func (t *Trip) ID() uuid.UUID        { return t.id }
@@ -43,8 +52,13 @@ func (t *Trip) StartDate() time.Time { return t.startDate }
 func (t *Trip) EndDate() time.Time   { return t.endDate }
 func (t *Trip) Status() TripStatus   { return t.status }
 
-func (t *Trip) SetDriverId(driverId uuid.UUID) {
+func (t *Trip) SetDriverId(driverId uuid.UUID) error {
+	if driverId == uuid.Nil {
+		return errors.New("driverId is nil")
+	}
+
 	t.driverId = driverId
+	return nil
 }
 
 func (t *Trip) SetDistance(distance int) error {

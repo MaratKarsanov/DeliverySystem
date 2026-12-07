@@ -2,18 +2,19 @@ package domain
 
 type TripPaymentPolicy struct{}
 
-const defaultTripSalary int = 2000
-
-func NewTripPaymentPolicy() *TripPaymentPolicy {
-	return &TripPaymentPolicy{}
+func NewTripPaymentPolicy() (TripPaymentPolicy, error) {
+	return TripPaymentPolicy{}, nil
 }
 
-func (p TripPaymentPolicy) CalculateSalary(trip *Trip, tariff *Tariff) int {
+func (p TripPaymentPolicy) CalculateSalary(trip *Trip, tariff Tariff) (int, error) {
 	salary := defaultTripSalary
-	salary += tariff.MileagePolicy().Surcharge(trip.Distance())
+	salary += tariff.Mileage
 
-	driver := NewDriver("временный водитель", true)
-	salary += salary * (1 + 1/tariff.PrivilegedDriverPolicy().SurchargePercent(driver.isPrivileged))
+	driver, err := NewDriver("временный водитель", true) // будем брать по trip.driverId
+	if err != nil {
+		return 0, err
+	}
+	salary += salary * (1 + 1/tariff.PrivilegedDriverSurchargePercent())
 
-	return salary
+	return salary, nil
 }
