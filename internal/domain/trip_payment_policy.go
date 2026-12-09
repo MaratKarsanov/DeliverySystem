@@ -6,15 +6,19 @@ func NewTripPaymentPolicy() (TripPaymentPolicy, error) {
 	return TripPaymentPolicy{}, nil
 }
 
-func (p TripPaymentPolicy) CalculateSalary(trip *Trip, tariff Tariff) (int, error) {
-	salary := defaultTripSalary
-	salary += tariff.Mileage
-
-	driver, err := NewDriver("временный водитель", true) // будем брать по trip.driverId
+func (p TripPaymentPolicy) CalculateSalary(tariff Tariff) (int, error) {
+	tariffStatus, err := tariff.GetTariffStatus()
 	if err != nil {
 		return 0, err
 	}
-	salary += salary * (1 + 1/tariff.PrivilegedDriverSurchargePercent())
+	mileageSurcharge, err := tariff.MileageSurcharge()
+	if err != nil {
+		return 0, err
+	}
+	if tariffStatus == TariffStatusBasic {
+		return mileageSurcharge, nil
+	}
 
-	return salary, nil
+	privilegedSurchargePercent := tariff.PrivilegedDriverSurchargePercent()
+	return mileageSurcharge * (1 + 1/privilegedSurchargePercent), nil
 }
